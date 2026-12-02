@@ -136,6 +136,19 @@ a{color:var(--teal);text-underline-offset:3px}
  <div class="grid">
   <article class="card"><h2>Experiencias en puestos</h2><p class="sub">Comparte información práctica sobre acceso, servicios y condiciones del establecimiento.</p>
    <div class="notice" id="reviewStatus" style="margin:14px 0">Conectando con la base de datos compartida. Las reseñas son experiencias de usuarios y no información verificada por el Minsa.</div>
+   <details class="admin-access" style="margin:14px 0"><summary style="cursor:pointer;font-weight:700">Administración de reseñas</summary>
+    <div id="adminLogin" style="margin-top:12px">
+     <p class="hint">Acceso exclusivo para la cuenta administradora.</p>
+     <label class="field"><span>Correo de administrador</span><input id="adminEmail" type="email" autocomplete="username" placeholder="tu correo"></label>
+     <label class="field"><span>Contraseña</span><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Contraseña"></label>
+     <button class="btn" id="adminSignIn">Iniciar sesión</button>
+     <p class="hint" id="adminStatus" aria-live="polite"></p>
+    </div>
+    <div id="adminSession" hidden style="margin-top:12px">
+     <p class="hint" id="adminIdentity"></p>
+     <button class="btn" id="adminSignOut">Cerrar sesión</button>
+    </div>
+   </details>
    <button class="btn primary" id="newReview">Escribir una reseña</button>
    <label class="field"><span>Filtrar reseñas por región</span><select id="reviewFilter"><option value="">Todas las regiones</option></select></label><div id="reviewList" style="margin-top:12px"></div>
   </article>
@@ -157,7 +170,7 @@ a{color:var(--teal);text-underline-offset:3px}
 const SUPABASE_URL="https://ihkqaypootvandkmxceb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_wQa6QHcDPIsiqUNW_EGJHA_oP1VKe1a";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let reviews=[];
+let reviews=[];\nlet isReviewAdmin=false;
 const TOTAL=7489;
 const allRegions=["Amazonas","Áncash","Apurímac","Arequipa","Ayacucho","Cajamarca","Callao","Cusco","Huancavelica","Huánuco","Ica","Junín","La Libertad","Lambayeque","Lima","Loreto","Madre de Dios","Moquegua","Pasco","Piura","Puno","San Martín","Tacna","Tumbes","Ucayali"];
 const regionCoords={"Amazonas":[-77.8,-5.6],"Áncash":[-77.5,-9.4],"Apurímac":[-72.9,-14],"Arequipa":[-71.5,-16.4],"Ayacucho":[-74.2,-13.2],"Cajamarca":[-78.5,-7.2],"Callao":[-77.15,-12.05],"Cusco":[-72,-13.5],"Huancavelica":[-75,-12.8],"Huánuco":[-76.2,-9.9],"Ica":[-75.7,-14.1],"Junín":[-75.2,-11.5],"La Libertad":[-78.9,-8.1],"Lambayeque":[-79.9,-6.7],"Lima":[-76.9,-11.9],"Loreto":[-75,-4.5],"Madre de Dios":[-70.5,-12.6],"Moquegua":[-70.9,-17.2],"Pasco":[-75.3,-10.4],"Piura":[-80.6,-5.2],"Puno":[-70,-15.2],"San Martín":[-76.8,-7],"Tacna":[-70.2,-18],"Tumbes":[-80.45,-3.6],"Ucayali":[-73.4,-8.4]};
@@ -264,7 +277,8 @@ function formatReviewDate(value){
 function renderReviews(){
  const target=document.getElementById("reviewList"),filter=document.getElementById("reviewFilter")?.value||"";
  const visible=filter?reviews.filter(r=>r.region===filter):reviews;
- target.innerHTML=visible.length?visible.map(r=>'<div class="review"><b>'+escapeHtml(r.name)+'</b><div class="muted">'+escapeHtml(r.region)+(r.cat?' · '+escapeHtml(r.cat):'')+'</div><div class="stars" role="img" aria-label="Calificación: '+r.rating+' de 5 estrellas">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</div><p>'+escapeHtml(r.text||"Sin comentario.")+'</p><small class="muted">'+formatReviewDate(r.created_at)+'</small></div>').join(""):'<p class="muted">No hay reseñas para esta región todavía.</p>';
+ target.innerHTML=visible.length?visible.map(r=>'<div class="review"><b>'+escapeHtml(r.name)+'</b><div class="muted">'+escapeHtml(r.region)+(r.cat?' · '+escapeHtml(r.cat):'')+'</div><div class="stars" role="img" aria-label="Calificación: '+r.rating+' de 5 estrellas">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</div><p>'+escapeHtml(r.text||"Sin comentario.")+'</p><small class="muted">'+formatReviewDate(r.created_at)+'</small>'+(isReviewAdmin?'<div style="margin-top:10px"><button class="btn admin-delete" data-review-id="'+escapeHtml(r.id)+'" type="button">Eliminar reseña</button></div>':'')+'</div>').join(""):'<p class="muted">No hay reseñas para esta región todavía.</p>';
+ if(isReviewAdmin)target.querySelectorAll(".admin-delete").forEach(button=>button.addEventListener("click",()=>deleteReview(button.dataset.reviewId,button)));
 }
 function renderMapRegionReviews(){
  const target=document.getElementById("mapRegionReviews");if(!target)return;
@@ -303,13 +317,50 @@ document.getElementById("saveReview").onclick=async()=>{
  form.hidden=true;document.getElementById("rName").value="";document.getElementById("rText").value="";
  await loadReviews();
 };
+async function refreshAdminState(){
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ const login=document.getElementById("adminLogin"),sessionBox=document.getElementById("adminSession"),status=document.getElementById("adminStatus");
+ isReviewAdmin=false;
+ if(session?.user?.email){
+  const {data,error}=await supabaseClient.from("admin_users").select("email").eq("email",session.user.email.toLowerCase()).maybeSingle();
+  if(!error&&data){isReviewAdmin=true;document.getElementById("adminIdentity").textContent="Sesión administradora: "+session.user.email;}
+ }
+ login.hidden=!!isReviewAdmin;
+ sessionBox.hidden=!isReviewAdmin;
+ if(status&&!isReviewAdmin&&session?.user?.email)status.textContent="Esta cuenta no tiene permisos de administración.";
+ renderReviews();renderMapRegionReviews();
+}
+document.getElementById("adminSignIn").onclick=async()=>{
+ const email=document.getElementById("adminEmail").value.trim().toLowerCase();
+ const password=document.getElementById("adminPassword").value;
+ const status=document.getElementById("adminStatus");
+ if(!email||!password){status.textContent="Ingresa correo y contraseña.";return}
+ const button=document.getElementById("adminSignIn");button.disabled=true;status.textContent="Verificando acceso…";
+ const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+ button.disabled=false;
+ if(error){status.textContent="No se pudo iniciar sesión. Revisa las credenciales y que la cuenta esté habilitada.";return}
+ document.getElementById("adminPassword").value="";
+ await refreshAdminState();
+};
+document.getElementById("adminSignOut").onclick=async()=>{
+ await supabaseClient.auth.signOut();await refreshAdminState();
+};
+supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAdminState,0)});
+async function deleteReview(id,button){
+ if(!isReviewAdmin||!id)return;
+ if(!confirm("¿Eliminar esta reseña definitivamente? Esta acción no se puede deshacer."))return;
+ button.disabled=true;button.textContent="Eliminando…";
+ const {error}=await supabaseClient.from("reviews").delete().eq("id",id);
+ if(error){button.disabled=false;button.textContent="Eliminar reseña";alert("No se pudo eliminar. Comprueba que tu cuenta tenga permisos de administrador.");return}
+ await loadReviews();
+}
 async function startReviewSync(){
  await loadReviews();
  supabaseClient.channel("serumap-reviews-live")
   .on("postgres_changes",{event:"*",schema:"public",table:"reviews"},()=>loadReviews())
   .subscribe();
 }
-drawMap();drawRegions();drawDetail();calc();renderReviews();renderMapRegionReviews();startReviewSync();
+drawMap();drawRegions();drawDetail();calc();renderReviews();renderMapRegionReviews();refreshAdminState();startReviewSync();
 if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body>

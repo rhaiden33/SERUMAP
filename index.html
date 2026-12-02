@@ -170,7 +170,8 @@ a{color:var(--teal);text-underline-offset:3px}
 const SUPABASE_URL="https://ihkqaypootvandkmxceb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_wQa6QHcDPIsiqUNW_EGJHA_oP1VKe1a";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let reviews=[];\nlet isReviewAdmin=false;
+let reviews=[];
+let isReviewAdmin=false;
 const TOTAL=7489;
 const allRegions=["Amazonas","Áncash","Apurímac","Arequipa","Ayacucho","Cajamarca","Callao","Cusco","Huancavelica","Huánuco","Ica","Junín","La Libertad","Lambayeque","Lima","Loreto","Madre de Dios","Moquegua","Pasco","Piura","Puno","San Martín","Tacna","Tumbes","Ucayali"];
 const regionCoords={"Amazonas":[-77.8,-5.6],"Áncash":[-77.5,-9.4],"Apurímac":[-72.9,-14],"Arequipa":[-71.5,-16.4],"Ayacucho":[-74.2,-13.2],"Cajamarca":[-78.5,-7.2],"Callao":[-77.15,-12.05],"Cusco":[-72,-13.5],"Huancavelica":[-75,-12.8],"Huánuco":[-76.2,-9.9],"Ica":[-75.7,-14.1],"Junín":[-75.2,-11.5],"La Libertad":[-78.9,-8.1],"Lambayeque":[-79.9,-6.7],"Lima":[-76.9,-11.9],"Loreto":[-75,-4.5],"Madre de Dios":[-70.5,-12.6],"Moquegua":[-70.9,-17.2],"Pasco":[-75.3,-10.4],"Piura":[-80.6,-5.2],"Puno":[-70,-15.2],"San Martín":[-76.8,-7],"Tacna":[-70.2,-18],"Tumbes":[-80.45,-3.6],"Ucayali":[-73.4,-8.4]};

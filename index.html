@@ -70,7 +70,7 @@ a{color:var(--teal);text-underline-offset:3px}
 <div class="shell">
 <header>
  <div class="brand"><div class="logo">✚</div><div><h1>Serumap</h1><p class="sub">Elige tu plaza SERUMS con datos</p></div></div>
- <div class="header-actions"><span class="pill">Datos históricos 2026-I</span><button class="btn" id="themeBtn" aria-label="Cambiar tema">☾</button></div>
+ <div class="header-actions"><span class="pill">SERUMS 2026-II · Equivalente parcial</span><button class="btn" id="themeBtn" aria-label="Cambiar tema">☾</button></div>
 </header>
 <nav class="tabs" aria-label="Secciones">
  <button class="tab" data-tab="mapa" aria-controls="panel-mapa" aria-pressed="true">📍 Mapa</button>
@@ -81,15 +81,15 @@ a{color:var(--teal);text-underline-offset:3px}
 <main>
 <section class="panel" id="panel-mapa">
  <div class="grid">
-  <article class="card"><h2>Explora las regiones</h2><p class="sub">Selecciona una región para consultar sus plazas y sus reseñas.</p>
-   <div class="map-wrap"><svg id="map" viewBox="0 0 901 936" role="group" aria-label="Mapa regional del Perú. Selecciona una región para asignarle una clasificación manual."></svg></div>
-   <div class="map-legend" role="list" aria-label="Leyenda de clasificación manual">
+  <article class="card"><h2>Plazas restantes por región</h2><p class="sub">SERUMS 2026-II · Modalidad equivalente · Selecciona una región para consultar sus estadísticas.</p>
+   <div class="map-wrap"><svg id="map" viewBox="0 0 901 936" role="group" aria-label="Mapa regional del Perú con plazas equivalentes restantes por categoría de bonificación."></svg></div>
+   <div class="map-legend" role="list" aria-label="Categoría con más plazas equivalentes restantes por región">
     <span role="listitem"><i class="legend-dot zone-none" aria-hidden="true"></i>Sin bonificación</span>
-    <span role="listitem"><i class="legend-dot zone-far" aria-hidden="true"></i>Zona alejada / frontera (ZAF)</span>
-    <span role="listitem"><i class="legend-dot zone-emer" aria-hidden="true"></i>Zona de emergencia (ZE)</span>
+    <span role="listitem"><i class="legend-dot zone-far" aria-hidden="true"></i>ZAF</span>
+    <span role="listitem"><i class="legend-dot zone-emer" aria-hidden="true"></i>ZE</span>
     <span role="listitem"><i class="legend-dot zone-both" aria-hidden="true"></i>ZAF + ZE</span>
    </div>
-   <div class="region-list" id="regionChips"></div><p class="hint">Elige los bonos ZAF y/o ZE en la sección Ingreso y luego haz clic en una región para asignarle el color. Es una anotación manual: una región puede contener establecimientos con distintas condiciones y el color no sustituye la verificación de cada plaza.</p>
+   <p class="hint">El color del mapa representa la categoría con mayor número de plazas equivalentes restantes en cada región. Selecciona una región para ver las cuatro categorías y sus cifras. La modalidad remunerada se incorporará cuando se disponga de su oferta inicial oficial.</p>   <div class="region-list" id="regionChips"></div><p class="hint">El color indica la categoría con mayor número de plazas equivalentes restantes en la región; el detalle muestra las cuatro categorías.</p>
   </article>
   <article class="card" id="regionDetail" aria-live="polite"></article>
  </div>
@@ -182,69 +182,38 @@ const regionShapes=[["Loreto","M442 57 L430 62 423 60 428 63 429 69 438 77 436 8
 const fmt=n=>Math.round(n).toLocaleString("es-PE").replace(/,/g," ");
 const xy=(lon,lat)=>[(lon+82)*22,-lat*22+4];
 let selected="Cajamarca";
-const zoneStorageKey="serumap-region-zones-v1";
-const zoneLabels={none:"Sin bonificación",far:"Zona alejada o de frontera (ZAF)",emer:"Zona de emergencia (ZE)",both:"ZAF + ZE"};
-function loadRegionZones(){
- const clean=Object.fromEntries(allRegions.map(name=>[name,"none"]));
- try{
-  const saved=JSON.parse(localStorage.getItem(zoneStorageKey)||"{}");
-  if(saved&&typeof saved==="object"&&!Array.isArray(saved)){
-   allRegions.forEach(name=>{if(["none","far","emer","both"].includes(saved[name]))clean[name]=saved[name]});
-  }
- }catch{}
- return clean;
-}
-let regionZones=loadRegionZones();
-function saveRegionZones(){try{localStorage.setItem(zoneStorageKey,JSON.stringify(regionZones))}catch{}}
-function currentRegionZone(){
- const zaf=document.getElementById("zafToggle").checked;
- const ze=document.getElementById("zeToggle").checked;
- if(zaf&&ze)return "both";
- if(zaf)return "far";
- if(ze)return "emer";
- return "none";
-}
 function drawMap(){
  const svg='<rect class="sea" width="901" height="936"/>'+regionShapes.map(s=>{
-  const zone=regionZones[s[0]]||"none";
-  return '<path class="region-shape zone-'+zone+' '+(s[0]===selected?'active':'')+'" d="'+s[1]+'" data-region="'+s[0]+'" data-zone="'+zone+'" tabindex="0" role="button" aria-pressed="'+(s[0]===selected)+'" aria-label="'+s[0]+': '+zoneLabels[zone]+'; seleccionar región"/>';
+  const category=dominantBonus(s[0]);
+  return '<path class="region-shape '+bonusClasses[category]+' '+(s[0]===selected?'active':'')+'" d="'+s[1]+'" data-region="'+s[0]+'" data-category="'+category+'" tabindex="0" role="button" aria-pressed="'+(s[0]===selected)+'" aria-label="'+s[0]+': '+fmt(bonusKeys.reduce((n,k)=>n+regionStats(s[0])[k].remaining,0))+' plazas equivalentes restantes; seleccionar región"/>';
  }).join('');
  const map=document.getElementById("map");map.setAttribute("viewBox","0 0 901 936");map.setAttribute("preserveAspectRatio","xMidYMid meet");map.innerHTML=svg;
  map.querySelectorAll(".region-shape").forEach(el=>{el.addEventListener("click",()=>pick(el.dataset.region));el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(el.dataset.region)}})});
 }
 function drawRegions(){
- document.getElementById("regionChips").innerHTML=regions.map(r=>{
-  const zone=regionZones[r[0]]||"none";
-  return '<button class="chip zone-'+zone+' '+(r[0]===selected?'active':'')+'" data-region="'+r[0]+'" aria-pressed="'+(r[0]===selected)+'" aria-label="'+r[0]+': '+zoneLabels[zone]+'">'+r[0]+'</button>';
+ document.getElementById("regionChips").innerHTML=allRegions.map(name=>{
+  const total=bonusKeys.reduce((n,k)=>n+regionStats(name)[k].remaining,0);
+  const category=dominantBonus(name);
+  return '<button class="chip '+bonusClasses[category]+' '+(name===selected?'active':'')+'" data-region="'+name+'" aria-pressed="'+(name===selected)+'">'+name+' · '+fmt(total)+'</button>';
  }).join("");
  document.querySelectorAll("#regionChips button").forEach(b=>b.onclick=()=>pick(b.dataset.region));
 }
 function drawDetail(){
- const index=regions.findIndex(r=>r[0]===selected),r=regions[index];
- const plazaInfo=r[1]===null?'<div class="stat">—</div><p class="muted">Plazas: dato no cargado</p><div class="notice">Esta región ya se puede seleccionar y recibir reseñas. La cifra de plazas se mostrará cuando se incorpore una fuente oficial verificable; no se ha estimado.</div>':'<div class="stat">'+fmt(r[1])+'</div><p class="muted">plazas remuneradas · dato histórico del prototipo 2026-I</p><div class="notice">Dato heredado del prototipo 2026-I: no ha sido conciliado individualmente con el anexo oficial. No lo uses para comparar regiones ni elegir una plaza.</div>';
- const cuscoSample = r[0]==="Cusco" ? `
- <section class="serums-breakdown" aria-label="Ejemplo de clasificación de plazas SERUMS en Cusco">
-  <div class="serums-head"><div><h3>Bonificaciones por establecimiento</h3><p class="muted">Ejemplo de registros identificados en la oferta 2026-II</p></div><span class="sample-tag">Muestra: 4 plazas</span></div>
-  <div class="serums-counts">
-   <div class="serums-count no-bonus"><b>1</b><span>Sin bonificación</span></div>
-   <div class="serums-count zaf"><b>1</b><span>Alejadas / frontera</span></div>
-   <div class="serums-count ze"><b>1</b><span>Emergencia</span></div>
-   <div class="serums-count both"><b>1</b><span>Ambas</span></div>
-  </div>
-  <p class="hint">Estos cuatro registros son una muestra ilustrativa, no el total de plazas ni de establecimientos de Cusco. Una misma región puede contener las cuatro categorías.</p>
-  <div class="serums-list">
-   <div class="serums-item"><span class="zone-dot no-bonus"></span><div><b>HUARAN</b><small>Calca (distrito y provincia) · Medicina humana</small></div><strong>Sin bono</strong></div>
-   <div class="serums-item"><span class="zone-dot zaf"></span><div><b>QUESQUENTO</b><small>Calca · Yanatile · Obstetricia</small></div><strong>ZAF</strong></div>
-   <div class="serums-item"><span class="zone-dot ze"></span><div><b>OMAYA</b><small>La Convención · Pichari · Medicina humana</small></div><strong>ZE</strong></div>
-   <div class="serums-item"><span class="zone-dot both"></span><div><b>NUEVO MUNDO</b><small>La Convención · Megantoni · Medicina humana</small></div><strong>ZAF + ZE</strong></div>
-  </div>
-  <p class="hint">ZAF = zona alejada o de frontera · ZE = zona de emergencia. Fuente: oferta remunerada SERUMS 2026-II de GERESA Loreto, pp. 10, 70 y 93. <a href="https://mail.geresaloreto.gob.pe/PanelAdministrativo/uploads/serums/serums_uid4_20260819173210_148dba97aa.pdf" target="_blank" rel="noopener noreferrer">Consultar anexo oficial</a>. La muestra no representa el total regional.</p>
- </section>` : "";
- const currentZone=regionZones[selected]||"none";
- const zoneStatus='<p class="hint"><b>Clasificación manual del mapa:</b> '+zoneLabels[currentZone]+'. No es una clasificación oficial de toda la región.</p>';
- document.getElementById("regionDetail").innerHTML='<h2>'+r[0]+'</h2>'+plazaInfo+cuscoSample+'<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px"><h3>Reseñas de '+r[0]+'</h3><p class="muted" style="font-size:13px">Experiencias compartidas para esta región.</p><div id="mapRegionReviews"></div><button class="btn primary" id="mapWriteReview" style="margin-top:10px">Escribir reseña de '+r[0]+'</button></div>';
+ const stats=regionStats(selected);
+ const totals=bonusKeys.map(k=>({key:k,...stats[k]}));
+ const totalOffered=totals.reduce((n,x)=>n+x.offered,0);
+ const totalAwarded=totals.reduce((n,x)=>n+x.awarded,0);
+ const totalRemaining=totals.reduce((n,x)=>n+x.remaining,0);
+ const rows=totals.map(x=>'<tr><td>'+bonusNames[x.key]+'</td><td>'+fmt(x.offered)+'</td><td>'+fmt(x.awarded)+'</td><td><b>'+fmt(x.remaining)+'</b></td></tr>').join("");
+ document.getElementById("regionDetail").innerHTML=
+  '<h2>'+selected+'</h2>'+
+  '<div class="stat">'+fmt(totalRemaining)+'</div><p class="muted">plazas equivalentes restantes · SERUMS 2026-II</p>'+
+  '<div class="serums-breakdown"><div class="serums-head"><div><h3>Restantes por bonificación</h3><p class="muted">Oferta inicial menos plazas adjudicadas</p></div><span class="sample-tag">Modalidad equivalente</span></div>'+
+  '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:8px 4px">Categoría</th><th style="text-align:right;padding:8px 4px">Oferta</th><th style="text-align:right;padding:8px 4px">Adjudicadas</th><th style="text-align:right;padding:8px 4px">Restantes</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr style="border-top:2px solid var(--line)"><th style="text-align:left;padding:9px 4px">Total</th><th style="text-align:right;padding:9px 4px">'+fmt(totalOffered)+'</th><th style="text-align:right;padding:9px 4px">'+fmt(totalAwarded)+'</th><th style="text-align:right;padding:9px 4px">'+fmt(totalRemaining)+'</th></tr></tfoot></table></div></div>'+
+  '<div class="notice" style="margin-top:14px">Datos parciales: solo modalidad equivalente 2026-II. La modalidad remunerada no se calcula todavía porque falta su oferta inicial oficial. No se muestran establecimientos, centros poblados ni distritos.</div>'+
+  '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px"><h3>Reseñas de '+selected+'</h3><p class="muted" style="font-size:13px">Experiencias compartidas para esta región.</p><div id="mapRegionReviews"></div><button class="btn primary" id="mapWriteReview" style="margin-top:10px">Escribir reseña de '+selected+'</button></div>';
 }
-function pick(name){if(!allRegions.includes(name))return;selected=name;regionZones[name]=currentRegionZone();saveRegionZones();drawMap();drawRegions();drawDetail();renderMapRegionReviews()}
+function pick(name){if(!allRegions.includes(name))return;selected=name;drawMap();drawRegions();drawDetail();renderMapRegionReviews()}
 document.getElementById("careerBars").innerHTML=careers.map(c=>'<div class="progress-row"><span>'+c[0]+'</span><div class="track"><div class="fill" style="width:'+Math.max(c[1]/careers[0][1]*100,1.5)+'%"></div></div><b>'+fmt(c[1])+'</b></div>').join("");
 let base=6624;
 const BONUS_ZAF={med:1480,other:1100},BONUS_ZE=1200;

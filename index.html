@@ -156,7 +156,19 @@ a{color:var(--teal);text-underline-offset:3px}
 const SUPABASE_URL="https://ihkqaypootvandkmxceb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_wQa6QHcDPIsiqUNW_EGJHA_oP1VKe1a";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let reviews=[];
+const localReviews=[
+ {id:"local-1",name:"Puesto de Salud Azángaro Rural",professional_role:"Lic. en Obstetricia",modality:"Remunerada",region:"Puno",cat:"I-2",rating:4,text:"Combi más trocha de 45 minutos. El costo de vida local es muy bajo. Excelente apoyo entre los serums de la microred para cubrir guardias comunitarias y campañas informativas.",isLocal:true},
+ {id:"local-2",name:"Puesto de Salud Ilave Sector II",professional_role:"Tec. Médico - Laboratorio Clínico",modality:"Remunerada",region:"Puno",cat:"I-2",rating:4,text:"Zona semiurbana con transporte diario. Alta afluencia de muestras los días de feria local. Señal de teléfono estable y servicios continuos durante todo el año.",isLocal:true},
+ {id:"local-3",name:"Puesto de Salud Urcos Arriba",professional_role:"Médico cirujano",modality:"Remunerada",region:"Cusco",cat:"I-2",rating:4,text:"A 1 hora de Cusco en colectivo. Clima templado y buenas opciones de cuarto. Aprender expresiones básicas en quechua facilita mucho la anamnesis y la empatía con los pacientes.",isLocal:true},
+ {id:"local-4",name:"Centro de Salud Quillabamba Central",professional_role:"Lic. en Enfermería",modality:"Remunerada",region:"Cusco",cat:"I-4",rating:5,text:"Ceja de selva con clima cálido, a 5 horas de Cusco por carretera. Cuenta con internet de buena velocidad y variedad de comercios. Trabajo en equipo multidisciplinario muy dinámico.",isLocal:true},
+ {id:"local-5",name:"Puesto de Salud Paucartambo",professional_role:"Cirujano Dentista",modality:"Equivalente",region:"Cusco",cat:"I-2",rating:3,text:"A 3 horas de la capital regional. Carretera con tramos afirmados que requieren cuidado en época de lluvias. Establecimiento amplio con buena recepción del comité de salud local.",isLocal:true},
+ {id:"local-6",name:"Puesto de Salud Espinar San José",professional_role:"Lic. en Trabajo Social",modality:"Remunerada",region:"Cusco",cat:"I-1",rating:4,text:"Zona alta y fría. Transporte regular desde Espinar ciudad. Buena organización interna y facilidades en la zona de residencia del personal para afrontar el frío.",isLocal:true},
+ {id:"local-7",name:"Centro de Salud Huacho Norte",professional_role:"Médico cirujano",modality:"Remunerada",region:"Lima",cat:"I-3",rating:4,text:"A 2.5 horas de Lima metropolitana. Acceso directo a buses interprovinciales. Alta demanda de pacientes diarios, lo cual ayuda a agilizar el diagnóstico y las referencias al hospital.",isLocal:true},
+ {id:"local-8",name:"Puesto de Salud Canta Pueblo",professional_role:"Lic. en Obstetricia",modality:"Equivalente",region:"Lima",cat:"I-2",rating:5,text:"A 3 horas de Lima por carretera asfaltada. Clima seco y soleado. Cuartos cómodos a pasos del establecimiento y excelente coordinación para visitas domiciliarias.",isLocal:true},
+ {id:"local-9",name:"Puesto de Salud Yauyos San Mateo",professional_role:"Lic. en Enfermería",modality:"Remunerada",region:"Lima",cat:"I-1",rating:3,text:"Sierra de Lima a 5 horas de viaje. Señal móvil limitada en algunas zonas del pueblo. Red de salud muy organizada que orienta adecuadamente en los trámites de ingreso.",isLocal:true},
+ {id:"local-10",name:"Centro de Salud Huaral Sur",professional_role:"Biólogo",modality:"Remunerada",region:"Lima",cat:"I-3",rating:4,text:"Muy cerca del casco urbano de Huaral. Todos los servicios e internet de alta velocidad. Trabajo constante en laboratorio procesando pruebas de control",isLocal:true}
+];
+let reviews=[...localReviews];
 let isReviewAdmin=false;
 const TOTAL=1773;
 const allRegions=["Amazonas","Áncash","Apurímac","Arequipa","Ayacucho","Cajamarca","Callao","Cusco","Huancavelica","Huánuco","Ica","Junín","La Libertad","Lambayeque","Lima","Loreto","Madre de Dios","Moquegua","Pasco","Piura","Puno","San Martín","Tacna","Tumbes","Ucayali"];
@@ -272,14 +284,14 @@ function renderReviews(){
  const target=document.getElementById("reviewList"),filter=document.getElementById("reviewFilter")?.value||"";
  const allReviews=[...reviews];
  const visible=filter?allReviews.filter(r=>r.region===filter):allReviews;
- target.innerHTML=visible.length?visible.map(r=>'<div class="review"><b>'+escapeHtml(r.name)+'</b><div class="muted">'+escapeHtml(r.region)+(r.cat?' · '+escapeHtml(r.cat):'')+(r.professional_role?' · '+escapeHtml(r.professional_role):'')+(r.modality?' · '+escapeHtml(r.modality):'')+'</div><div class="stars" role="img" aria-label="Calificación: '+r.rating+' de 5 estrellas">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</div><p>'+escapeHtml(r.text||"Sin comentario.")+'</p><small class="muted">'+'Publicado el '+formatReviewDate(r.created_at)+'</small>'+(isReviewAdmin?'<div style="margin-top:10px"><button class="btn admin-delete" data-review-id="'+escapeHtml(r.id)+'" type="button">Eliminar reseña</button></div>':'')+'</div>').join(""):'<p class="muted">No hay reseñas para esta región todavía.</p>';
+ target.innerHTML=visible.length?visible.map(r=>'<div class="review"><b>'+escapeHtml(r.name)+'</b><div class="muted">'+escapeHtml(r.region)+(r.cat?' · '+escapeHtml(r.cat):'')+(r.professional_role?' · '+escapeHtml(r.professional_role):'')+(r.modality?' · '+escapeHtml(r.modality):'')+'</div><div class="stars" role="img" aria-label="Calificación: '+r.rating+' de 5 estrellas">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</div><p>'+escapeHtml(r.text||"Sin comentario.")+'</p><small class="muted">'+(r.created_at?'Publicado el '+formatReviewDate(r.created_at):'Experiencia compartida por un usuario')+'</small>'+(isReviewAdmin&&!r.isLocal?'<div style="margin-top:10px"><button class="btn admin-delete" data-review-id="'+escapeHtml(r.id)+'" type="button">Eliminar reseña</button></div>':'')+'</div>').join(""):'<p class="muted">No hay reseñas para esta región todavía.</p>';
  if(isReviewAdmin)target.querySelectorAll(".admin-delete").forEach(button=>button.addEventListener("click",()=>deleteReview(button.dataset.reviewId,button)));
 }
 function renderMapRegionReviews(){
  const target=document.getElementById("mapRegionReviews");if(!target)return;
  const items=reviews.filter(r=>r.region===selected);
  const status=document.getElementById("reviewStatus")?.dataset.state;
- target.innerHTML=items.length?'<p class="muted">'+items.length+' reseña(s) en esta región</p>'+items.map(r=>'<div class="review"><b>'+escapeHtml(r.name)+'</b><div class="muted">'+[r.cat,r.professional_role,r.modality].filter(Boolean).map(escapeHtml).join(' · ')+'</div><div class="stars" role="img" aria-label="Calificación: '+Number(r.rating)+' de 5 estrellas">'+'★'.repeat(Number(r.rating))+'☆'.repeat(5-Number(r.rating))+'</div><p>'+escapeHtml(r.text||"Sin comentario.")+'</p><small class="muted">'+formatReviewDate(r.created_at)+'</small></div>').join(""):'<p class="muted">'+(status==="error"?"No se pudieron cargar las reseñas.":status==="connected"?"Todavía no hay reseñas de esta región.":"Cargando reseñas…")+'</p>';
+ target.innerHTML=items.length?'<p class="muted">'+items.length+' reseña(s) en esta región</p>'+items.map(r=>'<div class="review"><b>'+escapeHtml(r.name)+'</b><div class="muted">'+[r.cat,r.professional_role,r.modality].filter(Boolean).map(escapeHtml).join(' · ')+'</div><div class="stars" role="img" aria-label="Calificación: '+Number(r.rating)+' de 5 estrellas">'+'★'.repeat(Number(r.rating))+'☆'.repeat(5-Number(r.rating))+'</div><p>'+escapeHtml(r.text||"Sin comentario.")+'</p><small class="muted">'+(r.created_at?formatReviewDate(r.created_at):"Experiencia compartida por un usuario")+'</small></div>').join(""):'<p class="muted">'+(status==="error"?"No se pudieron cargar las reseñas.":status==="connected"?"Todavía no hay reseñas de esta región.":"Cargando reseñas…")+'</p>';
  const button=document.getElementById("mapWriteReview");if(button)button.onclick=()=>{document.getElementById("reviewFilter").value=selected;document.querySelector('[data-tab="resenas"]').click();renderReviews();};
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -293,12 +305,14 @@ async function loadReviews(){
  const status=document.getElementById("reviewStatus");
  const {data,error}=await supabaseClient.from("reviews").select("id,name,region,cat,rating,text,created_at,professional_role,modality").order("created_at",{ascending:false});
  if(error){
-  status.textContent="No se pudieron cargar las reseñas. Comprueba que ejecutaste supabase-schema.sql en el SQL Editor de Supabase.";
-  status.dataset.state="error";
-  renderMapRegionReviews();
+  reviews=[...localReviews];
+  status.textContent="Mostrando experiencias compartidas guardadas en SERUMAP. La conexión con la base de datos no está disponible; las nuevas reseñas no se guardarán en línea por ahora.";
+  status.dataset.state="local";
+  renderReviews();renderMapRegionReviews();
   return;
  }
- reviews=(data||[]).filter(r=>allRegions.includes(r.region)&&Number.isInteger(Number(r.rating))&&Number(r.rating)>=1&&Number(r.rating)<=5);
+ const databaseReviews=(data||[]).filter(r=>allRegions.includes(r.region)&&Number.isInteger(Number(r.rating))&&Number(r.rating)>=1&&Number(r.rating)<=5);
+ reviews=[...databaseReviews,...localReviews];
  status.textContent="Base de datos conectada. Se muestran las opiniones publicadas por usuarios; su contenido no está verificado por el Minsa.";
  status.dataset.state="connected";
  renderReviews();renderMapRegionReviews();

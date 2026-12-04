@@ -1,4 +1,4 @@
-const CACHE_NAME = "serumap-v7";
+const CACHE_NAME = "serumap-v8";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 const APP_ASSETS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).href));
 const INDEX_URL = new URL("./index.html", self.location.href).href;

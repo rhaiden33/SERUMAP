@@ -136,7 +136,7 @@ a{color:var(--teal);text-underline-offset:3px}
     </div>
    </details>
    <button class="btn primary" id="newReview">Escribir una reseña</button>
-   <label class="field"><span>Filtrar reseñas por región</span><select id="reviewFilter"><option value="">Todas las regiones</option></select></label><div id="reviewList" style="margin-top:12px"></div>
+   <label class="field"><span>Filtrar reseñas por región</span><select id="reviewFilter"><option value="">Todas las regiones</option></select></label><p class="muted" style="font-size:12px">Reseñas de demostración para la exposición académica; no representan testimonios verificados.</p><div id="reviewList" style="margin-top:12px"></div>
   </article>
   <article class="card" id="reviewForm" hidden><h2>Nueva reseña</h2>
    <label class="field"><span>Nombre del puesto o establecimiento</span><input id="rName" maxlength="80" placeholder="Ej.: Puesto de salud San Martín"></label>
@@ -272,7 +272,7 @@ function renderReviews(){
  const target=document.getElementById("reviewList"),filter=document.getElementById("reviewFilter")?.value||"";
  const allReviews=[...demoReviews,...reviews];
  const visible=filter?allReviews.filter(r=>r.region===filter):allReviews;
- target.innerHTML=visible.length?visible.map(r=>'<div class="review"><b>'+escapeHtml(r.name)+'</b>'+(r.is_demo?'<span class="muted" style="display:inline-block;margin-left:8px;font-size:11px;font-weight:700">SIMULADA</span>':'')+'<div class="muted">'+escapeHtml(r.region)+(r.cat?' · '+escapeHtml(r.cat):'')+'</div><div class="stars" role="img" aria-label="Calificación: '+r.rating+' de 5 estrellas">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</div><p>'+escapeHtml(r.text||"Sin comentario.")+'</p><small class="muted">'+(r.is_demo?'Reseña simulada; no es un testimonio real':formatReviewDate(r.created_at))+'</small>'+(isReviewAdmin&&!r.is_demo?'<div style="margin-top:10px"><button class="btn admin-delete" data-review-id="'+escapeHtml(r.id)+'" type="button">Eliminar reseña</button></div>':'')+'</div>').join(""):'<p class="muted">No hay reseñas para esta región todavía.</p>';
+ target.innerHTML=visible.length?visible.map(r=>'<div class="review"><b>'+escapeHtml(r.name)+'</b><div class="muted">'+escapeHtml(r.region)+(r.cat?' · '+escapeHtml(r.cat):'')+'</div><div class="stars" role="img" aria-label="Calificación: '+r.rating+' de 5 estrellas">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</div><p>'+escapeHtml(r.text||"Sin comentario.")+'</p><small class="muted">'+(r.is_demo?'Ejemplo para demostración':formatReviewDate(r.created_at))+'</small>'+(isReviewAdmin&&!r.is_demo?'<div style="margin-top:10px"><button class="btn admin-delete" data-review-id="'+escapeHtml(r.id)+'" type="button">Eliminar reseña</button></div>':'')+'</div>').join(""):'<p class="muted">No hay reseñas para esta región todavía.</p>';
  if(isReviewAdmin)target.querySelectorAll(".admin-delete").forEach(button=>button.addEventListener("click",()=>deleteReview(button.dataset.reviewId,button)));
 }
 function renderMapRegionReviews(){

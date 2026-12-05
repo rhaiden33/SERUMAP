@@ -60,7 +60,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 a{color:var(--teal);text-underline-offset:3px}
 @media(max-width:760px){.shell{padding:16px 13px 95px}.grid{grid-template-columns:1fr}.card{padding:15px}h1{font-size:27px}.stat{font-size:38px}.header-actions .pill{display:none}}
 @media(prefers-reduced-motion:no-preference){button,.card{transition:background .15s,border-color .15s,transform .15s}button:active{transform:scale(.98)}}
-.region-shape.heat-low{fill:#ef4444;stroke:#a92e29}.region-shape.heat-mid{fill:#f59e0b;stroke:#a86408}.region-shape.heat-high{fill:#38bdf8;stroke:#087da9}.region-shape.heat-unknown{fill:#9ca3af;stroke:#69727a}.region-shape.active{stroke:var(--ink);stroke-width:3}.legend-dot.heat-low,.chip.heat-low{--heat:#ef4444}.legend-dot.heat-mid,.chip.heat-mid{--heat:#f59e0b}.legend-dot.heat-high,.chip.heat-high{--heat:#38bdf8}.legend-dot.heat-unknown,.chip.heat-unknown{--heat:#9ca3af}.legend-dot{background:var(--heat)}.chip[class*="heat-"]{border-bottom:3px solid var(--heat)}.chip.active{background:var(--card);color:var(--ink);outline:2px solid var(--ink)}
+.region-shape.heat-low{fill:#ef4444;stroke:#a92e29}.region-shape.heat-mid{fill:#f59e0b;stroke:#a86408}.region-shape.heat-high{fill:#38bdf8;stroke:#087da9}.region-shape.heat-unknown{fill:#9ca3af;stroke:#69727a}.region-shape.active{stroke:var(--ink);stroke-width:3}.legend-dot.heat-low,.chip.heat-low{--heat:#ef4444}.legend-dot.heat-mid,.chip.heat-mid{--heat:#f59e0b}.legend-dot.heat-high,.chip.heat-high{--heat:#38bdf8}.legend-dot.heat-unknown,.chip.heat-unknown{--heat:#9ca3af}.legend-dot{background:var(--heat)}.region-list .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:7px 12px;border-radius:14px;line-height:1.2;color:var(--ink)}.climate-icon{display:block;width:22px;height:22px;flex:none}.climate-detail{display:flex;align-items:center;gap:7px;margin:4px 0 12px;color:var(--muted);font-size:13px}.climate-detail .climate-icon{width:24px;height:24px}.chip.active{background:var(--card);color:var(--ink);outline:2px solid var(--ink)}
 </style>
 </head>
 <body>
@@ -81,7 +81,7 @@ a{color:var(--teal);text-underline-offset:3px}
  <div class="grid">
   <article class="card"><h2>Explora las regiones</h2><p class="sub">Selecciona una región para consultar sus estadísticas de plazas ofertadas.</p>
    <div class="map-wrap"><svg id="map" viewBox="0 0 901 936" role="group" aria-label="Mapa regional del Perú por plazas ofertadas 2026-II."></svg></div>
-   <p class="hint"><b>Mapa de calor: plazas ofertadas 2026-II.</b> Fuente: anexos oficiales de oferta.</p><div class="map-legend" role="list" aria-label="Cantidad de plazas ofertadas"><span role="listitem"><i class="legend-dot heat-low"></i>Baja: menos de 250</span><span role="listitem"><i class="legend-dot heat-mid"></i>Media: 250–499</span><span role="listitem"><i class="legend-dot heat-high"></i>Alta: 500 o más</span><span role="listitem"><i class="legend-dot heat-unknown"></i>Sin datos</span></div><div class="region-list" id="regionChips"></div><p class="hint">La selección de ingresos y bonificaciones no modifica el mapa. Oferta inicial del proceso.</p>
+   <p class="hint"><b>Mapa de calor: plazas ofertadas 2026-II.</b> Fuente: anexos oficiales de oferta.</p><div class="map-legend" role="list" aria-label="Cantidad de plazas ofertadas"><span role="listitem"><i class="legend-dot heat-low"></i>Baja: menos de 250</span><span role="listitem"><i class="legend-dot heat-mid"></i>Media: 250–499</span><span role="listitem"><i class="legend-dot heat-high"></i>Alta: 500 o más</span><span role="listitem"><i class="legend-dot heat-unknown"></i>Sin datos</span></div><div class="region-list" id="regionChips"></div><p class="hint">Iconos del clima habitual, no del tiempo actual. Varía según localidad, altura y estación. Fuente: <a href="https://www.senamhi.gob.pe/?p=mapa-climatico-del-peru">SENAMHI (2020)</a>, <a href="https://sigrid.cenepred.gob.pe/sigridv3/storage/biblioteca/17586_informe-tecnico-n0a7501-diagnostico-de-zonas-criticas-por-movimientos-en-masa-en-laderas-a-nivel-nacional.pdf#page=16">informe A7501, tabla 4</a> y <a href="https://www.diresacallao.gob.pe/wdiresa/documentos/baselegal/FILE0025002022.pdf#page=58">DIRESA Callao, mapa 9</a>.</p><p class="hint">La selección de ingresos y bonificaciones no modifica el mapa. Oferta inicial del proceso.</p>
   </article>
   <article class="card" id="regionDetail" aria-live="polite"></article>
  </div>
@@ -175,7 +175,7 @@ a{color:var(--teal);text-underline-offset:3px}
 <script>
 const SUPABASE_URL="https://ihkqaypootvandkmxceb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_wQa6QHcDPIsiqUNW_EGJHA_oP1VKe1a";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) || null;
 const localReviews=[
  {id:"local-1",name:"Puesto de Salud Azángaro Rural",professional_role:"Lic. en Obstetricia",modality:"Remunerada",region:"Puno",cat:"I-2",rating:4,text:"Combi más trocha de 45 minutos. El costo de vida local es muy bajo. Excelente apoyo entre los serums de la microred para cubrir guardias comunitarias y campañas informativas.",isLocal:true},
  {id:"local-2",name:"Puesto de Salud Ilave Sector II",professional_role:"Tec. Médico - Laboratorio Clínico",modality:"Remunerada",region:"Puno",cat:"I-2",rating:4,text:"Zona semiurbana con transporte diario. Alta afluencia de muestras los días de feria local. Señal de teléfono estable y servicios continuos durante todo el año.",isLocal:true},
@@ -284,10 +284,127 @@ function drawMap(){
  const map=document.getElementById("map");map.setAttribute("viewBox","0 0 901 936");map.setAttribute("preserveAspectRatio","xMidYMid meet");map.innerHTML=svg;
  map.querySelectorAll(".region-shape").forEach(el=>{el.addEventListener("click",()=>pick(el.dataset.region));el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(el.dataset.region)}})});
 }
+
+// Resumen visual de SENAMHI (2020), tabla 4 del informe A7501; Callao: DIRESA, mapa 9.
+const regionalClimate={
+ "Amazonas": [
+  "tropical",
+  "Cálido y muy lluvioso"
+ ],
+ "Áncash": [
+  "dry",
+  "Templado y árido"
+ ],
+ "Apurímac": [
+  "cold",
+  "Frío y lluvioso"
+ ],
+ "Arequipa": [
+  "dry",
+  "Templado y árido"
+ ],
+ "Ayacucho": [
+  "cold",
+  "Lluvioso, frío en la sierra y templado en la ceja de selva"
+ ],
+ "Cajamarca": [
+  "rain",
+  "Templado y lluvioso"
+ ],
+ "Callao": [
+  "coast",
+  "Templado y árido costero"
+ ],
+ "Cusco": [
+  "rain",
+  "Templado y lluvioso"
+ ],
+ "Huancavelica": [
+  "cold",
+  "Frío y lluvioso"
+ ],
+ "Huánuco": [
+  "tropical",
+  "De templado a cálido, con lluvias abundantes"
+ ],
+ "Ica": [
+  "dry",
+  "Templado y árido"
+ ],
+ "Junín": [
+  "cold",
+  "Frío y lluvioso"
+ ],
+ "La Libertad": [
+  "dry",
+  "Templado y árido"
+ ],
+ "Lambayeque": [
+  "dry",
+  "Cálido y árido"
+ ],
+ "Lima": [
+  "coast",
+  "Templado y árido"
+ ],
+ "Loreto": [
+  "tropical",
+  "Cálido y muy lluvioso"
+ ],
+ "Madre de Dios": [
+  "tropical",
+  "Cálido y lluvioso"
+ ],
+ "Moquegua": [
+  "dry",
+  "Templado y árido"
+ ],
+ "Pasco": [
+  "mixed",
+  "Templado lluvioso y zonas cálidas semisecas"
+ ],
+ "Piura": [
+  "dry",
+  "De templado a cálido, árido"
+ ],
+ "Puno": [
+  "highland",
+  "Altiplano frío y semiseco; noreste más cálido y lluvioso"
+ ],
+ "San Martín": [
+  "tropical",
+  "De templado a cálido, lluvioso"
+ ],
+ "Tacna": [
+  "dry",
+  "Templado y árido"
+ ],
+ "Tumbes": [
+  "dry",
+  "Cálido, árido a semiárido"
+ ],
+ "Ucayali": [
+  "tropical",
+  "Cálido y lluvioso"
+ ]
+};
+const climateSymbols={
+ "dry": "<circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"#f9c34e\" stroke=\"#b87512\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\" stroke=\"#d99a27\"/>",
+ "coast": "<circle cx=\"17.5\" cy=\"6.5\" r=\"4\" fill=\"#f9c34e\" stroke=\"#b87512\"/><path d=\"M5 15a4 4 0 0 1-.2-8 6 6 0 0 1 11-1.2A4.7 4.7 0 0 1 18.5 15z\" fill=\"#dce9ef\" stroke=\"#6b8aa0\"/>",
+ "rain": "<path d=\"M5 15a4 4 0 0 1-.2-8 6 6 0 0 1 11-1.2A4.7 4.7 0 0 1 18.5 15z\" fill=\"#dce9ef\" stroke=\"#6b8aa0\"/><path d=\"m6 18-1 3m7-3-1 3m7-3-1 3\" stroke=\"#3188c8\"/>",
+ "tropical": "<circle cx=\"17.5\" cy=\"6.5\" r=\"4\" fill=\"#f9c34e\" stroke=\"#b87512\"/><path d=\"M5 15a4 4 0 0 1-.2-8 6 6 0 0 1 11-1.2A4.7 4.7 0 0 1 18.5 15z\" fill=\"#dce9ef\" stroke=\"#6b8aa0\"/><path d=\"m6 18-1 3m7-3-1 3m7-3-1 3\" stroke=\"#3188c8\"/>",
+ "cold": "<path d=\"M5 15a4 4 0 0 1-.2-8 6 6 0 0 1 11-1.2A4.7 4.7 0 0 1 18.5 15z\" fill=\"#dce9ef\" stroke=\"#6b8aa0\"/><path d=\"m6 18-1 3m7-3-1 3M19 16v6m-3-3h6m-5-2 4 4m0-4-4 4\" stroke=\"#3188c8\"/>",
+ "mixed": "<circle cx=\"17.5\" cy=\"6.5\" r=\"4\" fill=\"#f9c34e\" stroke=\"#b87512\"/><path d=\"M5 15a4 4 0 0 1-.2-8 6 6 0 0 1 11-1.2A4.7 4.7 0 0 1 18.5 15z\" fill=\"#dce9ef\" stroke=\"#6b8aa0\"/><path d=\"m8 18-1 3m8-3-1 3\" stroke=\"#3188c8\"/>",
+ "highland": "<path d=\"M2 20 10 6l5 8 3-5 4 11Z\" fill=\"#88abc2\" stroke=\"#4c7d9d\"/><path d=\"m7 11 3-5 3 5-3-1Z\" fill=\"#f3f8fb\" stroke=\"none\"/>"
+};
+function climateIcon(name){
+ const [kind]=regionalClimate[name];
+ return '<svg class="climate-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+climateSymbols[kind]+'</svg>';
+}
 function drawRegions(){
  document.getElementById("regionChips").innerHTML=regions.map(r=>{
-  const zone=heatClass(r[0]);
-  return '<button class="chip heat-'+zone+' '+(r[0]===selected?'active':'')+'" data-region="'+r[0]+'" aria-pressed="'+(r[0]===selected)+'" aria-label="'+r[0]+': '+heatLabel(r[0])+'">'+r[0]+'</button>';
+
+   return '<button class="chip '+(r[0]===selected?'active':'')+'" data-region="'+r[0]+'" aria-pressed="'+(r[0]===selected)+'" aria-label="'+r[0]+': '+heatLabel(r[0])+'; clima habitual: '+regionalClimate[r[0]][1]+'" title="'+regionalClimate[r[0]][1]+'"><span>'+r[0]+'</span>'+climateIcon(r[0])+'</button>';
  }).join("");
  document.querySelectorAll("#regionChips button").forEach(b=>b.onclick=()=>pick(b.dataset.region));
 }
@@ -302,7 +419,7 @@ function drawDetail(){
  const cuscoSample='<section class="serums-breakdown"><h3>SERUMS 2026-II · Oferta inicial</h3><div class="stat">'+fmt(total(counts[0])+total(counts[1]))+'</div><p class="muted">Remuneradas: '+fmt(total(counts[0]))+' · Equivalentes: '+fmt(total(counts[1]))+'</p><div style="overflow-x:auto"><table style="width:100%;text-align:right"><thead><tr><th style="text-align:left">Categoría</th><th>Rem.</th><th>Equiv.</th></tr></thead><tbody>'+labels.map((label,i)=>'<tr><td style="text-align:left">'+label+'</td><td>'+fmt(counts[0][i])+'</td><td>'+fmt(counts[1][i])+'</td></tr>').join('')+'</tbody></table></div><p class="hint">Oferta inicial agregada de los dos anexos oficiales. Las categorías ZAF y ZE identifican la zona, no un pago en modalidad equivalente.</p><p class="hint">Fuente: anexos de oferta SERUMS 2026-II.</p></section>';
  const currentZone=regionZones[selected]||"none";
  const zoneStatus='<p class="hint"><b>Clasificación manual del mapa:</b> '+zoneLabels[currentZone]+'. No es una clasificación oficial de toda la región.</p>';
- document.getElementById("regionDetail").innerHTML='<h2>'+r[0]+'</h2>'+cuscoSample + '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px"><h3>Reseñas de '+r[0]+'</h3><p class="muted" style="font-size:13px">Experiencias compartidas para esta región.</p><div id="mapRegionReviews" aria-live="polite"></div><button class="btn" id="mapWriteReview" style="margin-top:10px">Ir a reseñas de '+r[0]+'</button></div>';
+ document.getElementById("regionDetail").innerHTML='<h2>'+r[0]+'</h2><div class="climate-detail">'+climateIcon(r[0])+'<span>Clima habitual: '+regionalClimate[r[0]][1]+'</span></div>'+cuscoSample + '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px"><h3>Reseñas de '+r[0]+'</h3><p class="muted" style="font-size:13px">Experiencias compartidas para esta región.</p><div id="mapRegionReviews" aria-live="polite"></div><button class="btn" id="mapWriteReview" style="margin-top:10px">Ir a reseñas de '+r[0]+'</button></div>';
 }
 function pick(name){if(!allRegions.includes(name))return;selected=name;drawMap();drawRegions();drawDetail();renderMapRegionReviews()}
 const careerRegionSelect=document.getElementById("careerRegion"),careerModeSelect=document.getElementById("careerMode");
@@ -430,7 +547,7 @@ document.getElementById("adminSignIn").onclick=async()=>{
 document.getElementById("adminSignOut").onclick=async()=>{
  await supabaseClient.auth.signOut();await refreshAdminState();
 };
-supabaseClient.auth.onAuthStateChange(()=>{setTimeout(refreshAdminState,0)});
+supabaseClient?.auth.onAuthStateChange(()=>{setTimeout(refreshAdminState,0)});
 async function deleteReview(id,button){
  if(!isReviewAdmin||!id)return;
  if(!confirm("¿Eliminar esta reseña definitivamente? Esta acción no se puede deshacer."))return;
@@ -445,7 +562,15 @@ async function startReviewSync(){
   .on("postgres_changes",{event:"*",schema:"public",table:"reviews"},()=>loadReviews())
   .subscribe();
 }
-drawMap();drawRegions();drawDetail();calc();renderReviews();renderMapRegionReviews();refreshAdminState();startReviewSync();
+drawMap();drawRegions();drawDetail();calc();renderReviews();renderMapRegionReviews();
+if(supabaseClient){refreshAdminState();startReviewSync();}else{
+ const status=document.getElementById("reviewStatus");
+ status.textContent="Sin conexión con el servicio de reseñas. Se muestran las experiencias locales incluidas en SERUMAP; no se pueden publicar reseñas ni iniciar sesión.";
+ status.dataset.state="local";
+ document.getElementById("saveReview").disabled=true;
+ document.getElementById("adminSignIn").disabled=true;
+ renderMapRegionReviews();
+}
 if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body>

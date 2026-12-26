@@ -493,7 +493,12 @@ document.getElementById("reviewFilter").onchange=renderReviews;
 document.getElementById("cancelReview").onclick=()=>{form.hidden=true};
 async function loadReviews(){
  const status=document.getElementById("reviewStatus");
- const {data,error}=await supabaseClient.from("reviews").select("id,name,region,cat,rating,text,created_at,professional_role,modality").order("created_at",{ascending:false});
+ let data,error;
+ try {
+  ({data,error}=await supabaseClient.from("reviews").select("id,name,region,cat,rating,text,created_at,professional_role,modality").order("created_at",{ascending:false}));
+ } catch (cause) {
+  error=cause || new Error("No se pudieron cargar las reseñas");
+ }
  if(error){
   reviews=[...localReviews];
   status.textContent="Mostrando experiencias compartidas guardadas en SERUMAP. La conexión con la base de datos no está disponible; las nuevas reseñas no se guardarán en línea por ahora.";
